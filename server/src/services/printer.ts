@@ -30,19 +30,24 @@ export interface PrintJob {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Mengurangi kertas & tinta di kiosk setelah satu halaman tercetak. */
+/** Mengurangi kertas & tinta di kiosk setelah satu halaman tercetak; hasilnya sisa kertas sebelum & sesudah. */
 export async function consumeSupplies(kioskId: number, mode: 'bw' | 'color') {
-  await run(
-    `UPDATE kiosks SET paper_sheets = GREATEST(paper_sheets - 1, 0),
-       ink_black_pct = GREATEST(ink_black_pct - ?, 0),
-       ink_color_pct = GREATEST(ink_color_pct - ?, 0),
+  // Subquery "old" membaca nilai sebelum UPDATE (snapshot statement yang sama)
+  const r = await run(
+    `UPDATE kiosks k SET paper_sheets = GREATEST(k.paper_sheets - 1, 0),
+       ink_black_pct = GREATEST(k.ink_black_pct - ?, 0),
+       ink_color_pct = GREATEST(k.ink_color_pct - ?, 0),
        last_heartbeat = ?
-     WHERE id = ?`,
+     FROM (SELECT paper_sheets FROM kiosks WHERE id = ?) old
+     WHERE k.id = ?
+     RETURNING old.paper_sheets AS before, k.paper_sheets AS after`,
     mode === 'bw' ? 0.04 : 0.02,
     mode === 'color' ? 0.12 : 0,
     nowIso(),
     kioskId,
+    kioskId,
   );
+  return { before: Number(r.rows[0]?.before ?? 0), after: Number(r.rows[0]?.after ?? 0) };
 }
 
 /** Pemeriksaan kesiapan printer sebelum mengirim job (flowchart: "Printer siap?"). */

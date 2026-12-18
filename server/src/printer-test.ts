@@ -9,10 +9,17 @@ import path from 'node:path';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { config } from './config.js';
 import { PrinterError, sendToPrinter } from './services/printer.js';
+import { paperAlert } from './services/whatsapp.js';
 import { psStderr, winError } from './services/winprint.js';
 import type { DocumentRow, KioskRow } from './types.js';
 
 assert.equal(winError('Normal', ''), null);
+// alert kertas: sekali saat melewati batas, sekali saat habis, tidak tiap halaman
+assert.equal(paperAlert(51, 50, 50), 'low');
+assert.equal(paperAlert(50, 49, 50), null);
+assert.equal(paperAlert(1, 0, 50), 'empty');
+assert.equal(paperAlert(0, 0, 50), null);
+assert.equal(paperAlert(300, 299, 50), null);
 assert.equal(winError('Normal', 'Error, Printing'), 'Printer error');
 assert.equal(winError('Offline', 'Error'), 'Printer offline (cek kabel USB / daya printer)');
 assert.equal(psStderr('Printer X tidak ditemukan\r\n'), 'Printer X tidak ditemukan');

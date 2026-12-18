@@ -7,6 +7,7 @@ import { useAuth } from '../../lib/auth';
 import { relativeDay, time } from '../../lib/format';
 import type { AdminUser, Kiosk } from '../../types';
 import { PrinterStatus } from './DashboardPage';
+import { WhatsAppCard } from './WhatsAppCard';
 
 interface UserForm {
   id?: number;
@@ -261,6 +262,8 @@ export default function SettingsPage() {
           ))}
         </ul>
       </Card>
+
+      <WhatsAppCard />
 
       <Card>
         <h2 className="p-5 font-bold">Log aktivitas admin</h2>

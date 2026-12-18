@@ -15,6 +15,7 @@
     "print-agent": "node --env-file-if-exists=../.env.kiosk dist/print-agent.js"
   },
   "dependencies": {
+    "@whiskeysockets/baileys": "^7.2.4",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",

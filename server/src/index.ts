@@ -23,11 +23,13 @@ import { kiosksRouter } from './routes/admin/kiosks.js';
 import { tariffRouter } from './routes/admin/tariff.js';
 import { transactionsRouter } from './routes/admin/transactions.js';
 import { usersRouter } from './routes/admin/users.js';
+import { whatsappRouter } from './routes/admin/whatsapp.js';
 import { kioskRouter } from './routes/kiosk.js';
 import { mobileRouter } from './routes/mobile.js';
 import { paymentRouter } from './routes/payment.js';
 import { enqueuePrint, pollPendingPayments, sweep } from './services/orders.js';
 import { setPrintAgentUrl } from './services/printer.js';
+import { resumeWhatsApp } from './services/whatsapp.js';
 import { sameSecret } from './services/winprint.js';
 
 await migrate(() => {});
@@ -38,6 +40,8 @@ if (!(await all('SELECT id FROM admin_users LIMIT 1')).length) {
 // Order yang terputus saat server mati: lanjutkan cetak
 await run("UPDATE orders SET status = 'print_paused', failure_reason = 'Server dimulai ulang saat mencetak' WHERE status = 'printing'");
 for (const o of await all<{ id: string }>("SELECT id FROM orders WHERE status IN ('paid','print_paused')")) enqueuePrint(o.id);
+// WhatsApp alert yang sudah tertaut: sambung ulang dari sesi di database (tanpa scan QR lagi)
+void resumeWhatsApp().catch((e: Error) => console.error('[whatsapp] gagal sambung ulang:', e.message));
 
 const app = express();
 app.disable('x-powered-by');
@@ -128,6 +132,7 @@ admin.use('/kiosks', kiosksRouter);
 admin.use('/tariff', tariffRouter);
 admin.use('/users', requireSuperAdmin, usersRouter);
 admin.use('/audit', requireSuperAdmin, auditRouter);
+admin.use('/whatsapp', requireSuperAdmin, whatsappRouter);
 app.use('/api/admin', admin);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }));

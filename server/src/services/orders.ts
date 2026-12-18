@@ -7,7 +7,7 @@ import { emitTo, rooms } from '../realtime.js';
 import type { DocumentRow, KioskRow, OrderRow, OrderStatus, PageSelection, SessionRow } from '../types.js';
 import { createQrisCharge, getMidtransStatus } from './payment.js';
 import { checkReady, consumeSupplies, DocumentError, expandSelection, PrinterError, sendToPrinter } from './printer.js';
-import { receiptMessage, sendWhatsApp } from './whatsapp.js';
+import { notifyWhatsApp, paperAlert, paperAlertAt, receiptMessage, sendWhatsApp } from './whatsapp.js';
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   pending_payment: 'Menunggu bayar',
@@ -118,6 +118,19 @@ export async function broadcastKiosk(kioskId: number) {
   const dto = serializeKiosk(k);
   emitTo(rooms.admin, 'kiosk:updated', dto);
   emitTo(rooms.kiosk(k.code), 'kiosk:updated', dto);
+}
+
+/** Kertas melewati batas peringatan / habis: lonceng admin + WhatsApp ke nomor tujuan alert. */
+async function alertPaper(kiosk: KioskRow, before: number, after: number) {
+  const kind = paperAlert(before, after, await paperAlertAt());
+  if (!kind) return;
+  const title = kind === 'empty' ? `Kertas habis · ${kiosk.name}` : `Kertas hampir habis · ${kiosk.name}`;
+  const body =
+    kind === 'empty'
+      ? 'Kiosk berhenti mencetak sampai kertas diisi. Isi kertas, lalu catat di Admin → Pengaturan → Tambah kertas.'
+      : `Sisa ${after} lembar. Segera isi kertas, lalu catat di Admin → Pengaturan → Tambah kertas.`;
+  await notifyAdmin('printer', title, body, undefined, kiosk.id);
+  await notifyWhatsApp(`*${title}*\n${body}\n\n${config.companyName}`);
 }
 
 export async function notifyAdmin(type: 'printer' | 'order' | 'payment', title: string, body: string, orderId?: string, kioskId?: number) {
@@ -351,7 +364,8 @@ async function runPrint(orderId: string, opts: { fromStart?: boolean }) {
       pages,
       onPage: async (p) => {
         printed++;
-        await consumeSupplies(kiosk.id, p.mode);
+        const paper = await consumeSupplies(kiosk.id, p.mode);
+        void alertPaper(kiosk, paper.before, paper.after).catch((e: Error) => console.error('[alert kertas]', e.message));
         await run('UPDATE orders SET pages_printed = ? WHERE id = ?', printed, o.id);
         const progress = { orderId: o.id, printed, total: allPages.length };
         emitTo(rooms.kiosk(kiosk.code), 'print:progress', progress);
