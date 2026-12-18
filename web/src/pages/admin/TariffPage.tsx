@@ -89,7 +89,7 @@ export default function TariffPage() {
         </p>
       )}
 
-      <div className="grid grid-cols-[1fr_1fr_1.1fr] gap-5">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1.1fr]">
         <PriceCard title="Hitam-putih (B/W)" item={form.bw} onChange={(bw) => upd({ bw })} swatch="bg-ink" />
         <PriceCard
           title="Berwarna (CMYK)"
@@ -102,7 +102,7 @@ export default function TariffPage() {
 
       <Card className="p-6">
         <h2 className="font-bold">Biaya &amp; aturan tambahan</h2>
-        <div className="mt-4 grid grid-cols-3 gap-4">
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Biaya layanan per transaksi (Rp)">
             <Input type="number" min={0} step={100} value={form.serviceFee} onChange={(e) => upd({ serviceFee: Number(e.target.value) })} />
           </Field>

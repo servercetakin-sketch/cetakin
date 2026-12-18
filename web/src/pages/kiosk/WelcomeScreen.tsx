@@ -9,46 +9,46 @@ export function WelcomeScreen({ info, onStart }: { info: KioskInfo; onStart: () 
   const t = info.tariff;
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#f6f6f8] text-ink">
+    <div className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[#f6f6f8] px-5 py-6 text-ink sm:px-8 kiosk:block kiosk:h-full kiosk:min-h-0 kiosk:p-0">
       <DotArc />
 
       {/* Frame 13 */}
-      <div className="absolute left-[70px] top-[40px] flex h-[72px] w-[1300px] items-center justify-between">
-        <Logo className="h-[68px]" />
-        <div className="flex items-center gap-2.5 rounded-full bg-[#e6e7eb] px-5 py-2.5 text-[17px] font-medium">
+      <div className="flex items-center justify-between gap-3 kiosk:absolute kiosk:left-[70px] kiosk:top-[40px] kiosk:h-[72px] kiosk:w-[1300px]">
+        <Logo className="h-10 kiosk:h-[68px]" />
+        <div className="flex shrink-0 items-center gap-2 rounded-full bg-[#e6e7eb] px-3 py-1.5 text-xs font-medium kiosk:gap-2.5 kiosk:px-5 kiosk:py-2.5 kiosk:text-[17px]">
           <span className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-sky-400' : 'bg-red-500'}`} />
           {online ? 'Printer Online' : 'Printer Offline'}
         </div>
       </div>
 
       {/* Frame 12 */}
-      <div className="absolute left-[70px] top-[248px] w-[695px]">
+      <div className="my-auto py-10 kiosk:absolute kiosk:left-[70px] kiosk:top-[248px] kiosk:my-0 kiosk:w-[695px] kiosk:py-0">
         <span className="inline-flex rounded-full bg-sun-50 px-4 py-1.5 text-[15px] font-medium text-sun-600">Self Printing</span>
-        <h1 className="mt-5 text-[62px] font-bold leading-[1.07] tracking-tight">
+        <h1 className="mt-5 text-4xl font-bold leading-[1.07] sm:text-5xl kiosk:text-[62px] tracking-tight">
           Print sendiri,
           <br />
           cetak tanpa antre.
         </h1>
-        <p className="mt-6 text-[17px] text-muted">Upload dari HP, pilih warna, bayar, tercetak.</p>
+        <p className="mt-6 text-base text-muted kiosk:text-[17px]">Upload dari HP, pilih warna, bayar, tercetak.</p>
         <button
           onClick={onStart}
           disabled={!online}
-          className="mt-11 flex h-[56px] items-center gap-3 rounded-full bg-magenta px-8 text-[17px] font-semibold text-white ring-[5px] ring-brand-100 transition active:scale-[.98] disabled:bg-slate-400 disabled:ring-slate-200"
+          className="mt-11 flex h-[56px] w-full items-center justify-center gap-3 sm:w-auto rounded-full bg-magenta px-8 text-[17px] font-semibold text-white ring-[5px] ring-brand-100 transition active:scale-[.98] disabled:bg-slate-400 disabled:ring-slate-200"
         >
           Mulai Cetak <ArrowRight className="h-5 w-5" />
         </button>
         {!online && (
-          <p className="mt-5 text-[16px] text-red-600">
+          <p className="mt-5 text-sm text-red-600 kiosk:text-[16px]">
             Kiosk sedang dalam perawatan{info.kiosk.printerMessage ? `: ${info.kiosk.printerMessage}` : ''}. Silakan gunakan kiosk lain.
           </p>
         )}
       </div>
 
       {/* Vector 1 */}
-      <div className="absolute left-[68px] top-[702px] h-px w-[1302px] bg-[#dcdde2]" />
+      <div className="h-px w-full bg-[#dcdde2] kiosk:absolute kiosk:left-[68px] kiosk:top-[702px] kiosk:w-[1302px]" />
 
       {/* Frame 8: tarif */}
-      <div className="absolute left-[68px] top-[726px] flex h-[44px] items-center gap-4">
+      <div className="mt-4 flex flex-wrap items-center gap-2 kiosk:absolute kiosk:left-[68px] kiosk:top-[726px] kiosk:mt-0 kiosk:h-[44px] kiosk:flex-nowrap kiosk:gap-4">
         {t.bw.active && (
           <PriceChip label="Hitam-putih" price={`${rupiah(t.bw.price)}/hal`}>
             <span className="h-2 w-2 rounded-full bg-ink" />
@@ -64,7 +64,7 @@ export function WelcomeScreen({ info, onStart }: { info: KioskInfo; onStart: () 
           </PriceChip>
         )}
       </div>
-      <p className="absolute left-[930px] top-[738px] w-[444px] text-right text-[15px] text-ink">
+      <p className="mt-3 text-sm text-muted kiosk:absolute kiosk:left-[930px] kiosk:top-[738px] kiosk:mt-0 kiosk:w-[444px] kiosk:text-right kiosk:text-[15px] kiosk:text-ink">
         Mendukung PDF, DOCX, JPG, PNG • Maks. {info.maxFileSizeMb} MB
       </p>
     </div>
@@ -73,7 +73,7 @@ export function WelcomeScreen({ info, onStart }: { info: KioskInfo; onStart: () 
 
 function PriceChip({ label, price, children }: { label: string; price: string; children: React.ReactNode }) {
   return (
-    <div className="flex h-[44px] items-center gap-2.5 rounded-full bg-[#e6e7eb] px-5 text-[16px]">
+    <div className="flex h-10 items-center gap-2.5 rounded-full bg-[#e6e7eb] px-4 text-sm kiosk:h-[44px] kiosk:px-5 kiosk:text-[16px]">
       {children}
       <span className="text-[#3c3e48]">{label}</span>
       <span className="font-bold">{price}</span>
@@ -111,7 +111,7 @@ function DotArc() {
     }
   }
   return (
-    <svg className="pointer-events-none absolute inset-0" width={1440} height={810} aria-hidden>
+    <svg className="pointer-events-none absolute inset-0 hidden kiosk:block" width={1440} height={810} aria-hidden>
       {dots.map((d, i) => (
         <circle key={i} cx={d.x} cy={d.y} r={d.s} fill={d.c} opacity={d.o} />
       ))}

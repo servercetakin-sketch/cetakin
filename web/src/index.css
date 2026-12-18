@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Layar kiosk lebar (landscape ≥1024px): kanvas 1440×810 diskalakan. Di bawah itu tampilan mengalir (HP/tablet).
+   Harus sama dengan KIOSK_MQ di pages/kiosk/ui.tsx. */
+@custom-variant kiosk (@media (min-width: 1024px) and (orientation: landscape));
+
 /* Token desain dari Figma "Cetakin — Printing Kiosk" & logo PT Cetakin Gralana Prima */
 @theme {
   --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
@@ -131,7 +135,12 @@ button {
    ukuran rem (spacing, teks, ikon) ikut mengecil seperti zoom 75%.
    ------------------------------------------------------------------ */
 html:has(.admin-theme) {
-  font-size: 12px;
+  font-size: 14px; /* HP/tablet: tetap terbaca */
+}
+@media (min-width: 1024px) {
+  html:has(.admin-theme) {
+    font-size: 12px;
+  }
 }
 html:has(.admin-theme) body {
   background: #f6f8fc;

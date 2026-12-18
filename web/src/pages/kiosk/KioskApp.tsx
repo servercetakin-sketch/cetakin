@@ -279,7 +279,7 @@ export default function KioskApp() {
   if (!info) {
     return (
       <KioskStage>
-        <div className="flex h-full flex-col items-center justify-center gap-4 text-[22px] text-muted">
+        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-5 text-center text-lg text-muted kiosk:h-full kiosk:min-h-0 kiosk:text-[22px]">
           {loadError ? (
             <>
               <p className="font-bold text-ink">Kiosk "{code}" tidak dapat dimuat</p>
@@ -303,7 +303,7 @@ export default function KioskApp() {
 
   return (
     <KioskStage>
-      <div className="h-full w-full bg-paper text-ink">
+      <div className="min-h-dvh w-full bg-paper text-ink kiosk:h-full kiosk:min-h-0">
         <KioskHeader step={STEP_INDEX[step]} />
         {step === 'phone' && <PhoneScreen busy={busy} error={error} onCancel={() => reset(false)} onSubmit={startSession} />}
         {step === 'upload' && session && <UploadScreen session={session} onCancel={() => reset()} />}

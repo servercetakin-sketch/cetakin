@@ -65,7 +65,7 @@ export default function CustomersPage() {
           </Button>
         }
       />
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard label="Total transaksi" value={st ? num(st.transactions) : '…'} hint={st && `${num(st.customers)} pelanggan terdaftar`} />
         <StatCard label="Lunas" value={st ? num(st.paid) : '…'} />
         <StatCard label="Menunggu bayar" value={st ? num(st.pending) : '…'} />
@@ -73,7 +73,7 @@ export default function CustomersPage() {
       </div>
 
       <Card>
-        <div className="grid grid-cols-4 gap-3 p-5">
+        <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Cari no HP">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-5 w-5 text-slate-400" />
@@ -211,14 +211,14 @@ function CustomerDetailModal({ phone, onClose, onChanged }: { phone: string | nu
         <p className="text-sm text-muted">Memuat…</p>
       ) : (
         <div className="space-y-5 text-sm">
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Mini label="Transaksi" value={num(d.transactions)} />
             <Mini label="Halaman" value={num(d.pages)} />
             <Mini label="Total bayar" value={rupiah(d.total)} />
             <Mini label="Kiosk favorit" value={d.favoriteKiosk?.letter ?? '-'} />
           </div>
-          <div className="overflow-hidden rounded-2xl border border-line">
-            <table className="w-full text-left">
+          <div className="scrollbar-thin overflow-x-auto rounded-2xl border border-line">
+            <table className="w-full text-left [&_td]:whitespace-nowrap">
               <thead className="bg-slate-50 text-xs font-semibold uppercase text-muted">
                 <tr>
                   <th className="px-3 py-2">Tanggal</th>

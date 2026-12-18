@@ -208,7 +208,7 @@ export function Modal({ open, onClose, title, sub, children, footer }: { open: b
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]" onMouseDown={onClose}>
       <div
         ref={ref}
-        className="scrollbar-thin max-h-[92vh] w-full max-w-[36.625rem] overflow-y-auto rounded-3xl bg-white p-7 shadow-2xl"
+        className="scrollbar-thin max-h-[92vh] w-full max-w-[36.625rem] overflow-y-auto rounded-3xl bg-white p-5 sm:p-7 shadow-2xl"
         onMouseDown={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal

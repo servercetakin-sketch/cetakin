@@ -86,14 +86,14 @@ export default function DashboardPage() {
         }
       />
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard label="Pendapatan" value={s ? rupiah(s.revenue) : '…'} hint={s && change(s.revenueChange)} hintTone={s && s.revenueChange >= 0 ? 'up' : 'down'} />
         <StatCard label="Transaksi lunas" value={s ? num(s.transactions) : '…'} hint={s && change(s.transactionsChange)} hintTone={s && s.transactionsChange >= 0 ? 'up' : 'down'} />
         <StatCard label="Halaman dicetak" value={s ? num(s.pages) : '…'} hint={s && `B/W ${num(s.bwPages)} · Warna ${num(s.colorPages)}`} />
         <StatCard label="Pelanggan (no HP unik)" value={s ? num(s.customers) : '…'} hint={s && `${num(s.newCustomers)} pelanggan baru`} hintTone="up" />
       </div>
 
-      <div className="grid grid-cols-[1fr_323px] gap-5">
+      <div className="grid gap-5 lg:grid-cols-[1fr_323px]">
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-bold">{period === 'daily' ? 'Pendapatan per jam' : 'Pendapatan per hari'}</h2>
@@ -163,7 +163,7 @@ export default function DashboardPage() {
           <span className="text-xs text-muted">{data?.activeJobs.length ?? 0} pekerjaan aktif</span>
         </div>
         {data && data.activeJobs.length > 0 && (
-          <div className="grid grid-cols-3 gap-3 px-5 pt-4">
+          <div className="grid gap-3 px-5 pt-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.activeJobs.map((o) => {
               const printed = progress[o.id] ?? o.pagesPrinted;
               return (

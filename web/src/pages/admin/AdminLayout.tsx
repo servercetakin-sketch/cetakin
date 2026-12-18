@@ -1,4 +1,4 @@
-import { Bell, LayoutDashboard, LogOut, Receipt, Search, Settings, Tag, Users } from 'lucide-react';
+import { Bell, LayoutDashboard, LogOut, Menu, Receipt, Search, Settings, Tag, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Logo } from '../../components/Logo';
@@ -21,6 +21,7 @@ const NAV = [
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [navOpen, setNavOpen] = useState(false);
   useSocketJoin('admin:join', user ? {} : null);
 
   const initials = (user?.name ?? '?')
@@ -32,8 +33,13 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-theme flex min-h-full bg-canvas">
-      {/* Sidebar (skala 75%: html font-size 12px saat admin terbuka) */}
-      <aside className="sticky top-0 flex h-dvh w-[16.4375rem] shrink-0 flex-col border-r border-line bg-white pl-[2.75rem] pr-5 pt-8">
+      {/* Sidebar (skala 75%: html font-size 12px saat admin terbuka). Di bawah lg jadi drawer. */}
+      {navOpen && <div className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" onClick={() => setNavOpen(false)} aria-hidden />}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[16.4375rem] shrink-0 flex-col border-r border-line bg-white pl-[2.75rem] pr-5 pt-8 transition-transform lg:sticky lg:top-0 lg:translate-x-0 ${
+          navOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         <Logo className="h-[3rem]" />
         <nav className="mt-10 flex-1">
           <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">Main</p>
@@ -43,6 +49,7 @@ export default function AdminLayout() {
                 <NavLink
                   to={to}
                   end={end}
+                  onClick={() => setNavOpen(false)}
                   className={({ isActive }) =>
                     `flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition ${
                       isActive ? 'bg-brand-600 text-white shadow-[0_8px_18px_-10px_rgba(31,87,230,.9)]' : 'text-muted hover:bg-slate-50 hover:text-ink'
@@ -72,14 +79,21 @@ export default function AdminLayout() {
 
       <div className="min-w-0 flex-1">
         {/* Frame 227: topbar 84px */}
-        <header className="sticky top-0 z-30 flex h-[5.25rem] items-center justify-between border-b border-line bg-white/90 px-8 backdrop-blur">
+        <header className="sticky top-0 z-30 flex h-[5.25rem] items-center justify-between gap-3 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-8">
+          <button
+            onClick={() => setNavOpen(true)}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-white hover:bg-slate-50 lg:hidden"
+            aria-label="Buka menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
           <GlobalSearch />
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-semibold text-muted">{longDate()}</span>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="hidden text-sm font-semibold text-muted md:inline">{longDate()}</span>
             <Notifications />
           </div>
         </header>
-        <main className="px-8 py-6">
+        <main className="px-4 py-6 sm:px-8">
           {user?.mustChangePassword ? <ChangePasswordCard forced /> : <Outlet />}
         </main>
       </div>
@@ -111,7 +125,7 @@ function GlobalSearch() {
   };
 
   return (
-    <div ref={box} className="relative w-[25.9375rem]">
+    <div ref={box} className="relative min-w-0 max-w-[25.9375rem] flex-1">
       <div className="flex h-11 items-center gap-3 rounded-xl border border-line bg-slate-50 px-4 focus-within:border-brand-400 focus-within:bg-white">
         <Search className="h-5 w-5 text-slate-400" />
         <input
@@ -172,7 +186,7 @@ function Notifications() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-12 w-[22.5rem] overflow-hidden rounded-2xl border border-line bg-white shadow-xl">
+        <div className="absolute right-0 top-12 w-[min(22.5rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-white shadow-xl">
           <p className="border-b border-line px-4 py-3 text-sm font-bold">Notifikasi</p>
           <div className="scrollbar-thin max-h-[26.25rem] overflow-y-auto">
             {data.items.length === 0 && <p className="p-4 text-sm text-muted">Belum ada notifikasi</p>}

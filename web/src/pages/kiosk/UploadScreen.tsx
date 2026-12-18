@@ -39,19 +39,20 @@ export function UploadScreen({ session, onCancel }: Props) {
   const host = new URL(session.uploadUrl).host;
 
   return (
-    <div className="absolute left-[70px] top-[214px] flex w-[1300px] justify-between">
-      <div className="flex w-[644px] flex-col">
-        <h2 className="text-[40px] font-bold tracking-tight">Scan untuk upload dokumen</h2>
-        <ol className="mt-4 space-y-2.5">
+    <div className="mx-auto flex w-full max-w-md flex-col px-5 py-6 kiosk:absolute kiosk:left-[70px] kiosk:top-[214px] kiosk:w-[1300px] kiosk:max-w-none kiosk:flex-row kiosk:justify-between kiosk:p-0">
+      {/* HP: judul → QR → langkah (kolom kiri "contents" + order) */}
+      <div className="contents kiosk:flex kiosk:w-[644px] kiosk:flex-col">
+        <h2 className="order-first text-2xl font-bold tracking-tight sm:text-3xl kiosk:order-none kiosk:text-[40px]">Scan untuk upload dokumen</h2>
+        <ol className="mt-6 space-y-2.5 kiosk:mt-4">
           {steps.map((s, i) => (
-            <li key={i} className="flex h-[81px] items-center gap-3 rounded-2xl border border-line bg-white px-5 text-[16px]">
+            <li key={i} className="flex min-h-16 items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-sm kiosk:h-[81px] kiosk:px-5 kiosk:py-0 kiosk:text-[16px]">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[16px] font-semibold text-white ${s.color}`}>{i + 1}</span>
               <span>{s.text}</span>
             </li>
           ))}
         </ol>
 
-        <div className="mt-8 flex min-h-[72px] items-center rounded-2xl border border-[#a9acbb] bg-paper px-5 py-3 text-[16px]">
+        <div className="mt-6 flex min-h-[72px] items-center rounded-2xl border border-[#a9acbb] bg-paper px-5 py-3 text-sm kiosk:mt-8 kiosk:text-[16px]">
           {docs.length === 0 ? (
             <div className="flex items-center gap-3">
               <CmyDots animate /> Menunggu dokumen dari {session.phoneMasked}…
@@ -73,22 +74,22 @@ export function UploadScreen({ session, onCancel }: Props) {
           )}
         </div>
 
-        <div className="mt-8 flex items-center gap-4">
+        <div className="mt-6 flex flex-wrap items-center gap-3 kiosk:mt-8 kiosk:gap-4">
           <KButton variant="outline" className="w-[110px] px-0" onClick={onCancel}>
             Batal
           </KButton>
-          <span className={`flex h-14 items-center rounded-full px-6 text-[17px] font-semibold ${seconds < 60 ? 'bg-red-50 text-red-600' : 'bg-sun-50 text-sun-600'}`}>
+          <span className={`flex h-14 items-center rounded-full px-6 text-base font-semibold kiosk:text-[17px] ${seconds < 60 ? 'bg-red-50 text-red-600' : 'bg-sun-50 text-sun-600'}`}>
             QR berlaku {label}
           </span>
         </div>
       </div>
 
       {/* Kolom QR selebar area kanan (Frame 27) agar QR & keterangan selalu di tengah */}
-      <div className="mt-[88px] flex w-[560px] flex-col items-center">
+      <div className="order-first mt-6 flex w-full flex-col items-center kiosk:order-none kiosk:mt-[88px] kiosk:w-[560px]">
         <div className="relative rounded-[18px] border-2 border-ink bg-white p-[18px] shadow-[0_30px_60px_-30px_rgba(19,20,28,.35)]">
           <QRCodeSVG value={session.uploadUrl} size={256} level="M" fgColor="#13141c" />
         </div>
-        <p className="mt-4 max-w-full truncate whitespace-nowrap text-center text-[18px] text-[#5b5e6a]" title={host}>
+        <p className="mt-4 max-w-full truncate whitespace-nowrap text-center text-base kiosk:text-[18px] text-[#5b5e6a]" title={host}>
           {host}
         </p>
         <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#dfe7ef] px-3 py-1 text-[14px] font-semibold text-ink">

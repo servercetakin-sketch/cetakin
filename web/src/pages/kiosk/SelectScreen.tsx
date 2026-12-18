@@ -76,27 +76,27 @@ export function SelectScreen({ info, session, pages, setPages, busy, onBack, onS
   const colorOk = info.tariff.color.active;
 
   return (
-    <>
-      <div className="absolute left-[70px] top-[156px] flex h-[624px] w-[860px] flex-col">
-        <h2 className="text-[32px] font-bold tracking-tight">{pages.length} halaman terbaca</h2>
-        <p className="mt-2 max-w-[640px] truncate text-[16px] text-[#3c3e48]" title={docSummary}>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-6 kiosk:contents">
+      <div className="flex flex-col kiosk:absolute kiosk:left-[70px] kiosk:top-[156px] kiosk:h-[624px] kiosk:w-[860px]">
+        <h2 className="text-2xl font-bold tracking-tight kiosk:text-[32px]">{pages.length} halaman terbaca</h2>
+        <p className="mt-2 max-w-full truncate text-sm text-[#3c3e48] kiosk:max-w-[640px] kiosk:text-[16px]" title={docSummary}>
           {docSummary}
         </p>
-        <p className="mt-2.5 text-[16px] text-sky-600">Ketuk halaman untuk batal/cetak. Ketuk B/W atau Warna di bawah tiap halaman.</p>
-        <div className="mt-6 flex gap-3">
+        <p className="mt-2.5 text-sm text-sky-600 kiosk:text-[16px]">Ketuk halaman untuk batal/cetak. Ketuk B/W atau Warna di bawah tiap halaman.</p>
+        <div className="mt-4 flex flex-wrap gap-3 kiosk:mt-6">
           <button
-            className="h-[51px] rounded-xl border border-line bg-white px-6 text-[15px] font-semibold active:bg-slate-50"
+            className="h-11 rounded-xl border border-line bg-white px-4 text-sm font-semibold active:bg-slate-50 kiosk:h-[51px] kiosk:px-6 kiosk:text-[15px]"
             onClick={() => update((p) => ({ ...p, mode: p.mode === 'skip' ? p.lastMode : p.mode }))}
           >
             Pilih semua
           </button>
-          <button className="h-[51px] rounded-xl border border-line bg-white px-6 text-[15px] font-semibold active:bg-slate-50" onClick={() => update((p) => ({ ...p, mode: 'skip' }))}>
+          <button className="h-11 rounded-xl border border-line bg-white px-4 text-sm font-semibold active:bg-slate-50 kiosk:h-[51px] kiosk:px-6 kiosk:text-[15px]" onClick={() => update((p) => ({ ...p, mode: 'skip' }))}>
             Batal pilih semua
           </button>
         </div>
 
-        <div className="scrollbar-thin -ml-2 mt-6 min-h-0 flex-1 overflow-y-auto pl-2 pr-1 pt-2">
-          <div className="grid grid-cols-6 gap-x-[18px] gap-y-[18px]">
+        <div className="scrollbar-thin -ml-2 mt-6 pl-2 pr-1 pt-2 kiosk:min-h-0 kiosk:flex-1 kiosk:overflow-y-auto">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-[18px] kiosk:grid-cols-6">
             {pages.map((p, i) => {
               const doc = docMap.get(p.docId);
               if (!doc) return null;
@@ -115,22 +115,22 @@ export function SelectScreen({ info, session, pages, setPages, busy, onBack, onS
           </div>
         </div>
         {pages.length > 12 && (
-          <p className="mt-3 flex items-center gap-1 text-[14px] text-ink">
+          <p className="mt-3 hidden items-center gap-1 text-[14px] text-ink kiosk:flex">
             Geser ke bawah untuk halaman lainnya <ChevronDown className="h-4 w-4" />
           </p>
         )}
       </div>
 
       {/* Frame 64: panel ringkasan */}
-      <aside className="absolute left-[947px] top-[160px] flex h-[614px] w-[423px] flex-col rounded-[24px] border border-[#c9ccd6] bg-white p-[17px] pt-[30px]">
-        <h3 className="text-[24px] font-bold">Mode cetak</h3>
+      <aside className="flex flex-col rounded-[24px] border border-[#c9ccd6] bg-white p-4 pt-6 kiosk:absolute kiosk:left-[947px] kiosk:top-[160px] kiosk:h-[614px] kiosk:w-[423px] kiosk:p-[17px] kiosk:pt-[30px]">
+        <h3 className="text-xl font-bold kiosk:text-[24px]">Mode cetak</h3>
         <div className="mt-4 grid grid-cols-3 gap-2">
           <ModeButton active={globalMode === 'bw'} disabled={!bwOk} onClick={() => applyGlobal('bw')} label="Semua B/W" />
           <ModeButton active={globalMode === 'color'} disabled={!colorOk} onClick={() => applyGlobal('color')} label="Semua Warna" />
           <ModeButton active={globalMode === 'per_page'} onClick={() => applyGlobal('per_page')} label="Pilih Per Halaman" />
         </div>
 
-        <div className="mt-4 rounded-2xl border border-line p-[17px] text-[16px]">
+        <div className="mt-4 rounded-2xl border border-line p-4 text-sm kiosk:p-[17px] kiosk:text-[16px]">
           <Row label="Dicetak" value={`${bw + color} dari ${pages.length} hal`} strong />
           <Row label="Tidak dicetak" value={`${skipped} hal`} />
           <div className="my-3 border-t border-line" />
@@ -140,11 +140,11 @@ export function SelectScreen({ info, session, pages, setPages, busy, onBack, onS
           <Row label="Biaya layanan" value={rupiah(bw + color > 0 ? info.tariff.serviceFee : 0)} />
           <div className="mt-3 flex items-center justify-between border-t border-line pt-4">
             <span className="font-semibold">Total</span>
-            <span className="text-[28px] font-semibold">{rupiah(quote?.total ?? 0)}</span>
+            <span className="text-2xl font-semibold kiosk:text-[28px]">{rupiah(quote?.total ?? 0)}</span>
           </div>
         </div>
 
-        <div className="mt-auto space-y-3">
+        <div className="mt-6 space-y-3 kiosk:mt-auto">
           <KButton className="w-full" disabled={bw + color === 0 || busy} onClick={onSubmit}>
             {busy ? <Spinner /> : <>Lihat Tagihan <ArrowRight className="h-5 w-5" /></>}
           </KButton>
@@ -153,13 +153,13 @@ export function SelectScreen({ info, session, pages, setPages, busy, onBack, onS
           </KButton>
         </div>
       </aside>
-    </>
+    </div>
   );
 }
 
 function Row({ label, value, strong, accent }: { label: string; value: string; strong?: boolean; accent?: boolean }) {
   return (
-    <div className={`flex justify-between py-1 ${accent ? 'text-magenta' : 'text-[#3c3e48]'}`}>
+    <div className={`flex justify-between gap-3 py-1 ${accent ? 'text-magenta' : 'text-[#3c3e48]'}`}>
       <span>{label}</span>
       <span className={strong ? 'font-semibold text-ink' : accent ? '' : 'text-ink'}>{value}</span>
     </div>
@@ -171,7 +171,7 @@ function ModeButton({ active, label, onClick, disabled }: { active: boolean; lab
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-[84px] items-center justify-center rounded-xl border px-4 text-center text-[15px] font-semibold leading-tight transition active:scale-95 disabled:opacity-40 ${
+      className={`flex h-16 items-center justify-center rounded-xl border px-2 text-center text-sm kiosk:h-[84px] kiosk:px-4 kiosk:text-[15px] font-semibold leading-tight transition active:scale-95 disabled:opacity-40 ${
         active ? 'border-sky-500 bg-sky-50' : 'border-[#c9ccd6] bg-white'
       }`}
     >
@@ -199,7 +199,7 @@ function PageCard({
   const skip = item.mode === 'skip';
   const border = skip ? 'border-dashed border-[#c9ccd6]' : item.mode === 'color' ? 'border-magenta' : 'border-sky-600';
   return (
-    <div className={`relative flex h-[162px] w-[128px] flex-col rounded-xl border bg-white ${border}`}>
+    <div className={`relative flex h-[162px] w-full flex-col kiosk:w-[128px] rounded-xl border bg-white ${border}`}>
       {/* Lingkaran status di sudut kiri atas */}
       <span
         className={`absolute -left-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full ${

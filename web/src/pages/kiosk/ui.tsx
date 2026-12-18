@@ -3,15 +3,25 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { CmyStripe, Logo } from '../../components/Logo';
 
-/** Kanvas kiosk 1440×810 (ukuran frame Figma) yang diskalakan memenuhi layar sentuh. */
+/** Sama dengan varian `kiosk:` di index.css. */
+const KIOSK_MQ = '(min-width: 1024px) and (orientation: landscape)';
+
+/**
+ * Layar kiosk landscape: kanvas 1440×810 (ukuran frame Figma) yang diskalakan memenuhi layar sentuh.
+ * HP/tablet portrait: halaman biasa yang bisa di-scroll (layar memakai kelas dasar, kanvas memakai `kiosk:`).
+ */
 export function KioskStage({ children }: { children: ReactNode }) {
   const [scale, setScale] = useState(1);
+  const [staged, setStaged] = useState(() => window.matchMedia(KIOSK_MQ).matches);
   useEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / 1440, window.innerHeight / 810));
+    const fit = () => {
+      setScale(Math.min(window.innerWidth / 1440, window.innerHeight / 810));
+      setStaged(window.matchMedia(KIOSK_MQ).matches);
+    };
     fit();
     // Layar kiosk selalu fullscreen. Browser hanya mengizinkannya setelah sentuhan, jadi diminta lagi tiap sentuhan bila sempat keluar.
     const full = () => {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      if (window.matchMedia(KIOSK_MQ).matches && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
     };
     window.addEventListener('resize', fit);
     window.addEventListener('pointerdown', full);
@@ -20,6 +30,7 @@ export function KioskStage({ children }: { children: ReactNode }) {
       window.removeEventListener('pointerdown', full);
     };
   }, []);
+  if (!staged) return <div className="relative min-h-dvh bg-paper">{children}</div>;
   return (
     <div className="fixed inset-0 flex select-none items-center justify-center overflow-hidden bg-paper">
       <div className="relative shrink-0 overflow-hidden" style={{ width: 1440, height: 810, transform: `scale(${scale})` }}>
@@ -35,16 +46,16 @@ export const STEPS = ['No HP', 'Upload', 'Pilih cetak', 'Bayar', 'Cetak'] as con
 export function KioskHeader({ step }: { step: number }) {
   return (
     <>
-      <header className="flex h-[120px] items-center justify-between bg-night px-[70px]">
-        <Logo tone="light" className="h-[64px]" />
-        <ol className="flex items-center gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 bg-night px-5 py-3 kiosk:h-[120px] kiosk:flex-nowrap kiosk:px-[70px] kiosk:py-0">
+        <Logo tone="light" className="h-9 kiosk:h-[64px]" />
+        <ol className="flex items-center gap-1.5 kiosk:gap-3">
           {STEPS.map((label, i) => {
             const done = i < step;
             const current = i === step;
             return (
               <li
                 key={label}
-                className={`flex h-[38px] items-center gap-2.5 rounded-full px-[18px] text-[17px] font-semibold ${
+                className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold kiosk:h-[38px] kiosk:gap-2.5 kiosk:px-[18px] kiosk:text-[17px] ${
                   done
                     ? 'border border-magenta bg-[#3a1a2c] text-white'
                     : current
@@ -52,9 +63,11 @@ export function KioskHeader({ step }: { step: number }) {
                       : 'bg-night-card text-white'
                 }`}
               >
-                {done && <Check className="h-4 w-4" strokeWidth={3} />}
-                {current && <span className="h-3 w-3 rounded-full bg-yellow" />}
-                {label}
+                {done && <Check className="h-3.5 w-3.5 kiosk:h-4 kiosk:w-4" strokeWidth={3} />}
+                {current && <span className="h-2.5 w-2.5 rounded-full bg-yellow kiosk:h-3 kiosk:w-3" />}
+                {/* HP: hanya langkah aktif yang berlabel */}
+                <span className={current ? '' : 'hidden md:inline'}>{label}</span>
+                {!done && !current && <span className="md:hidden">{i + 1}</span>}
               </li>
             );
           })}
@@ -103,7 +116,7 @@ export function KioskToast({ message, onClose }: { message: string | null; onClo
   }, [message, onClose]);
   if (!message) return null;
   return (
-    <div className="absolute bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-ink px-6 py-4 text-[17px] font-semibold text-white shadow-2xl">
+    <div className="fixed bottom-8 left-1/2 z-50 w-max max-w-[calc(100%-2.5rem)] -translate-x-1/2 rounded-2xl bg-ink px-6 py-4 text-center text-base kiosk:absolute kiosk:text-[17px] font-semibold text-white shadow-2xl">
       {message}
     </div>
   );
